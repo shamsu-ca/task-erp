@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-11-10T05:54:12.760Z",
+  "counts": {
+    "work_items": {
+      "total": 3452,
+      "completed": 3288,
+      "assigned": 164,
+      "ongoing": 0
+    },
+    "leave_requests": {
+      "total": 67,
+      "approved": 60,
+      "rejected": 7,
+      "pending": 0
+    },
+    "notifications": {
+      "total": 3502,
+      "read": 2,
+      "unread": 3500
+    },
+    "containers": {
+      "total": 13
+    },
+    "archives": {
+      "total": 3
+    }
+  },
+  "period1": {
+    "work_items_completed": 65,
+    "work_items_active": 2,
+    "leaves": 1
+  },
+  "period2": {
+    "work_items_completed": 196,
+    "work_items_active": 12,
+    "leaves": 6
+  }
+}

@@ -239,12 +239,12 @@ function ExpandedContent({ item, profiles, containers, workItems, currentUser, o
       {showActions && (
         <div className="flex flex-col gap-2 pt-1">
           <div className="flex gap-2 flex-wrap">
-            {item.status === 'Assigned' && currentUser?.role !== 'Admin' && (
+            {(item.status === 'Assigned' || item.status === 'Not Started') && (currentUser?.role === 'Admin' || item.assignee_id === currentUser?.id) && (
               <button onClick={() => onStart(item.id)} className="flex items-center gap-1.5 bg-primary text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:opacity-90">
                 <span className="material-symbols-outlined text-[14px]">play_arrow</span> Start
               </button>
             )}
-            {item.status === 'Ongoing' && (currentUser?.role !== 'Admin' || item.assignee_id === currentUser?.id) && (
+            {item.status !== 'Completed' && (currentUser?.role === 'Admin' || item.assignee_id === currentUser?.id) && (
               <button onClick={() => onComplete(item.id)} className="flex items-center gap-1.5 bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg hover:opacity-90">
                 <span className="material-symbols-outlined text-[14px]">check_circle</span> Complete &amp; Report
               </button>

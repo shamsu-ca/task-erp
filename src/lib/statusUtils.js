@@ -23,7 +23,7 @@
  * - Template phases (no date) are never auto-activated
  */
 
-import { getISTDateString } from './dateUtils';
+import { getISTDateString } from './dateUtils.js';
 
 const todayDateStr = () => getISTDateString();
 

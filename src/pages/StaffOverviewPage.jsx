@@ -802,6 +802,7 @@ export default function StaffOverviewPage() {
     profiles, workItems, containers, staffGroup, currentUser,
     leaveRequests, applyLeave,
     createUser, adminUpdateProfile, adminResetUserPassword, adminUpdateUser,
+    updateWorkItem,
   } = useDataContext();
   const safeProfiles = profiles || [];
   const safeWorkItems = workItems || [];
@@ -814,6 +815,7 @@ export default function StaffOverviewPage() {
   const [efficiencyDetailId, setEfficiencyDetailId] = useState(null);
   const [selectedTaskDetail, setSelectedTaskDetail] = useState(null);
   const [collapsedCompleted, setCollapsedCompleted] = useState({});
+  const [closingOverduesFor, setClosingOverduesFor] = useState(null); // staffId being processed
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -1162,6 +1164,26 @@ export default function StaffOverviewPage() {
                             <p className="text-[9px] font-black uppercase tracking-widest text-error mb-1.5 flex items-center gap-1">
                               <span className="w-2 h-2 bg-error rounded-full inline-block"></span>
                               Overdue ({overdueTasks.length})
+                              <button
+                                onClick={async (e) => {
+                                  e.stopPropagation();
+                                  if (!window.confirm(`Mark all ${overdueTasks.length} overdue task${overdueTasks.length !== 1 ? 's' : ''} for ${staff.name} as Completed?`)) return;
+                                  setClosingOverduesFor(staff.id);
+                                  const now = new Date().toISOString();
+                                  for (const t of overdueTasks) {
+                                    await updateWorkItem(t.id, { status: 'Completed', completed_at: now, updated_at: now });
+                                  }
+                                  setClosingOverduesFor(null);
+                                }}
+                                disabled={closingOverduesFor === staff.id}
+                                className="ml-auto flex items-center gap-1 px-2 py-0.5 bg-error/10 hover:bg-error/20 text-error border border-error/30 rounded-lg text-[9px] font-black transition-all active:scale-95 disabled:opacity-60"
+                              >
+                                {closingOverduesFor === staff.id ? (
+                                  <><span className="material-symbols-outlined text-[11px] animate-spin">progress_activity</span> Closing...</>
+                                ) : (
+                                  <><span className="material-symbols-outlined text-[11px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span> Close All</>
+                                )}
+                              </button>
                             </p>
                             <div className="flex flex-col gap-1.5">{overdueTasks.map(taskRow)}</div>
                           </div>

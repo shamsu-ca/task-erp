@@ -6,11 +6,16 @@ import { supabase } from '../lib/supabaseClient';
 import FilterBar from '../components/common/FilterBar';
 import JSZip from 'jszip';
 import { jsPDF } from 'jspdf';
+import {
+  formatFriendlyDate,
+  calculateNextReportPeriod,
+  runArchiveAndResetPipeline
+} from '../lib/archiveService';
 
 export default function ReportsPage() {
   const {
     workItems, profiles, currentUser, dateFilter, customDateRange, leaveRequests,
-    containers, savedTasks,
+    containers, savedTasks, updateWorkItem,
   } = useDataContext();
 
   const todayStr = getISTDateString();
@@ -18,6 +23,8 @@ export default function ReportsPage() {
   const [showClosedProjects, setShowClosedProjects] = useState(false);
   const [selectedStaffId, setSelectedStaffId] = useState(null);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const [isClosingOverdues, setIsClosingOverdues] = useState(false);
+  const [closedOverduesCount, setClosedOverduesCount] = useState(null);
   
   // Archives State
   const [archivesList, setArchivesList] = useState([]);
@@ -55,50 +62,10 @@ export default function ReportsPage() {
   const safeWorkItems = workItems || [];
   const safeContainers = containers || [];
 
-  // Helper for formatting date nicely in UI and Reports
-  const formatFriendlyDate = (dateStr) => {
-    if (!dateStr) return 'System Start';
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return dateStr;
-    return date.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-  };
-
-  // Determine finalized report period: FROM last reset date (or system start) TO yesterday
-  const getReportPeriod = () => {
-    let startDateVal = '';
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const endDateVal = getISTDateString(yesterday);
-
-    if (archivesList && archivesList.length > 0) {
-      const lastArchive = archivesList[0];
-      if (lastArchive.archive_date) {
-        startDateVal = getISTDateString(lastArchive.archive_date);
-      }
-    }
-
-    if (!startDateVal) {
-      // If no archive exists, start from the system's start date
-      const dates = [
-        ...safeWorkItems.map(w => w.created_at),
-        ...safeContainers.map(c => c.created_at)
-      ].filter(Boolean).map(d => d.split('T')[0]);
-      
-      if (dates.length > 0) {
-        dates.sort();
-        startDateVal = dates[0];
-      } else {
-        const fallback = new Date();
-        fallback.setDate(fallback.getDate() - 30);
-        startDateVal = getISTDateString(fallback);
-      }
-    }
-
-    return { startDate: startDateVal, endDate: endDateVal };
-  };
-
-  const { startDate, endDate } = getReportPeriod();
-  const isPeriodEmpty = startDate > endDate;
+  // Determine finalized report period using strict previous_report_to + 1 rule
+  const { report_from: startDate, report_to: endDate, isPeriodEmpty } = calculateNextReportPeriod(
+    archivesList, safeWorkItems, safeContainers, leaveRequests
+  );
 
   // Filter out items already counted as overdue in previous archives to prevent duplicate counting
   // Also only count items created on or before yesterday (endDate)
@@ -113,11 +80,12 @@ export default function ReportsPage() {
   // ───────────────────────────────────────────────────────────────────────────
   // 1. OVERVIEW METRICS CALCULATIONS
   // ───────────────────────────────────────────────────────────────────────────
-  // Completed items in report period (completed on or before yesterday)
+  // Completed items in finalized report period (completed between startDate and endDate)
   const completedItems = actionable.filter(w => 
     w.status === 'Completed' && 
     w.completed_at && 
-    w.completed_at.split('T')[0] <= endDate
+    getISTDateString(w.completed_at) >= startDate &&
+    getISTDateString(w.completed_at) <= endDate
   );
 
   // Total Due Work in report period: expected date in period
@@ -925,147 +893,81 @@ export default function ReportsPage() {
   // ARCHIVE & RESET SYSTEM FLOW
   // ───────────────────────────────────────────────────────────────────────────
   const triggerArchiveAndReset = async () => {
-    if (!window.confirm("CRITICAL WARNING: This action will compile and download the current cycle's ZIP archive and then permanent DELETE completed operational tasks, followups, checklist items, and logs from the active database. Overdue/Ongoing items and templates will be preserved. Closed Projects will be deleted. Are you sure you want to proceed?")) {
+    if (isPeriodEmpty) {
+      alert(`Cannot trigger archive: No finalized records available for period ${startDate} to ${endDate}.`);
+      return;
+    }
+
+    if (!window.confirm(`CRITICAL WARNING: This action will compile and preserve the cycle archive (${formatFriendlyDate(startDate)} to ${formatFriendlyDate(endDate)}) in Supabase Storage and permanently DELETE all completed tasks, finalized leave records, read notifications, and closed containers from active database tables. Active and ongoing tasks, templates, and users will be strictly preserved. Proceed?`)) {
       return;
     }
 
     setIsArchiving(true);
-    setArchiveProgress('Gathering cycle datasets...');
+    setArchiveProgress('Initializing archive & reset pipeline...');
 
     try {
-      // Step 1: Download the ZIP Package client-side (Aborts transaction if this fails)
-      setArchiveProgress('Compiling reports and Excel sheets...');
-      await new Promise(r => setTimeout(r, 800));
-      setArchiveProgress('Building PDF operational summaries...');
-      await new Promise(r => setTimeout(r, 600));
-      setArchiveProgress('Packing archive ZIP and downloading...');
-      
-      // Trigger download
-      await downloadZIPArchive();
-      await new Promise(r => setTimeout(r, 1200));
-
-      // Step 2: Prepare the Archive Metadata Snapshot for Supabase
-      setArchiveProgress('Creating archive snapshot record...');
-      const archiveSummaryObj = {
-        metrics: {
-          totalDueWork: totalDueCount,
-          completedOnTime: onTimeCount,
-          completedLate: lateCount,
-          overdue: overdueCount,
-          activeWork: activeCount,
-          efficiency: efficiencyScore
-        },
-        staffPerformance: staffPerformanceData.map(s => ({
-          name: s.name, role: s.role, totalDue: s.totalDue, onTime: s.onTime, late: s.late, overdue: s.overdue, active: s.active, efficiency: s.efficiency
-        })),
-        projects: projectsData.map(p => ({
-          title: p.title, created_at: p.created_at, milestonesCount: p.totalMilestones, activeMilestones: p.activeMilestones, overdueMilestones: p.overdueMilestones, status: p.status
-        }))
-      };
-
-      const { data: insertedArchive, error: archiveErr } = await supabase
-        .from('archives')
-        .insert([{
-          total_items: completedItems.length + completedLate.length,
-          generated_by: currentUser?.id,
-          archive_summary: archiveSummaryObj,
-          drive_link: null, 
-          metadata: {
-            report_from: startDate,
-            report_to: endDate,
-            clean_date: todayStr,
-            cleared_tasks_count: completedItems.filter(w => w.type === 'Task').length,
-            cleared_checklists_count: completedItems.filter(w => w.type === 'Checklist').length
-          }
-        }])
-        .select();
-
-      if (archiveErr) {
-        throw new Error("Failed to write archive record: " + archiveErr.message);
-      }
-
-      // Step 3: Perform database cleanup and update status of overdue items
-      setArchiveProgress('Applying "previously overdue" flags...');
-      const overdueIds = overdueItemsList.map(o => o.id);
-      if (overdueIds.length > 0) {
-        const { error: updErr } = await supabase
-          .from('work_items')
-          .update({ previously_overdue: true })
-          .in('id', overdueIds);
-        if (updErr) console.error("Error setting previously_overdue:", updErr);
-      }
-
-      setArchiveProgress('Cleaning up completed standalone tasks and logs...');
-      
-      // 1. Delete completed standalone tasks (no container_id, status = Completed, type = Task/Checklist)
-      const completedStandaloneTasks = safeWorkItems.filter(w => 
-        w.status === 'Completed' && 
-        !w.container_id && 
-        (w.type === 'Task' || w.type === 'Checklist')
-      );
-      const standaloneToDeleteIds = completedStandaloneTasks.map(t => t.id);
-
-      if (standaloneToDeleteIds.length > 0) {
-        const { error: delErr } = await supabase
-          .from('work_items')
-          .delete()
-          .in('id', standaloneToDeleteIds);
-        if (delErr) console.error("Error deleting completed standalone tasks:", delErr);
-      }
-
-      // 2. Delete old notifications (is_read = true)
-      const { error: notifDelErr } = await supabase
-        .from('notifications')
-        .delete()
-        .eq('is_read', true);
-      if (notifDelErr) console.error("Error clearing read notifications:", notifDelErr);
-
-      // 3. Closed Projects and Completed Events Cleanup
-      setArchiveProgress('Removing Closed Projects and Completed Events...');
-      const closedContainers = safeContainers.filter(c => 
-        c.status === 'Closed' && 
-        (c.type === 'Project' || c.type === 'Event')
-      );
-
-      for (const container of closedContainers) {
-        // Delete all work items nested inside the closed project or completed event
-        const nestedItems = safeWorkItems.filter(w => w.container_id === container.id);
-        const nestedIds = nestedItems.map(item => item.id);
-        
-        if (nestedIds.length > 0) {
-          const { error: nestedDelErr } = await supabase
-            .from('work_items')
-            .delete()
-            .in('id', nestedIds);
-          if (nestedDelErr) console.error(`Error deleting items under container ${container.id}:`, nestedDelErr);
+      const result = await runArchiveAndResetPipeline({
+        archivesList,
+        workItems: safeWorkItems,
+        containers: safeContainers,
+        leaveRequests,
+        notifications,
+        profiles: safeProfiles,
+        savedTasks,
+        currentUser,
+        onProgress: (msg, pct) => {
+          setArchiveProgress(`${msg} (${pct}%)`);
         }
-        
-        // Delete the container itself
-        const { error: containerDelErr } = await supabase
-          .from('containers')
-          .delete()
-          .eq('id', container.id);
-        if (containerDelErr) console.error(`Error deleting container ${container.id}:`, containerDelErr);
+      });
+
+      // Also trigger a local client-side download of the ZIP for convenience
+      if (result.zipArrayBuffer) {
+        const blob = new Blob([result.zipArrayBuffer], { type: 'application/zip' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = result.filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       }
 
-      setArchiveProgress('Refetching updated system state...');
+      setArchiveProgress(`Archive & Reset completed! Purged ${result.deletedCounts.total_deleted} records.`);
       await fetchArchives();
-      
-      setArchiveProgress('Archive & Reset successfully completed!');
       await new Promise(r => setTimeout(r, 1200));
-
+      window.location.reload();
     } catch (error) {
       alert("Error during archive reset: " + error.message);
       setIsArchiving(false);
       setArchiveProgress('');
-      return;
     } finally {
       setIsArchiving(false);
       setArchiveProgress('');
     }
-    
-    // Reload page to refresh state
-    window.location.reload();
+  };
+
+  // Download ZIP: checks Supabase Storage first, falls back to summary reconstruction
+  const downloadArchiveZIPFile = async (archive) => {
+    const storagePath = archive.storage_path || archive.metadata?.storage_path;
+    if (storagePath) {
+      try {
+        const { data, error } = await supabase.storage.from('archives').download(storagePath);
+        if (!error && data) {
+          const blobUrl = URL.createObjectURL(data);
+          const link = document.createElement("a");
+          link.href = blobUrl;
+          link.download = storagePath.split('/').pop() || `Archive_${archive.archive_number}.zip`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+          return;
+        }
+      } catch (err) {
+        console.warn("Storage download failed, falling back to summary reconstruction:", err);
+      }
+    }
+
+    await downloadPastArchiveZIP(archive);
   };
 
   // Re-download ZIP from past archive summary
@@ -2047,8 +1949,9 @@ Overall Efficiency: ${summary.metrics?.efficiency ?? 0}%
           <div className="flex items-center gap-2.5 self-stretch md:self-auto justify-end">
             <button
               onClick={triggerArchiveAndReset}
-              disabled={isArchiving || isMigrationNeeded}
-              className="bg-error hover:bg-error/95 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 transition-all disabled:opacity-50"
+              disabled={isArchiving || isMigrationNeeded || isPeriodEmpty}
+              title={isPeriodEmpty ? 'Cannot archive: No finalized records available yet for this cycle.' : 'Compile ZIP, upload to storage, and permanently delete completed records.'}
+              className="bg-error hover:bg-error/95 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md flex items-center justify-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-[16px]">archive</span>
               ARCHIVE & RESET CYCLE
@@ -2566,7 +2469,55 @@ Overall Efficiency: ${summary.metrics?.efficiency ?? 0}%
 
       {/* ── OVERDUE ANALYSIS TAB ── */}
       {activeTab === 'Overdue Analysis' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
+        <div className="flex flex-col gap-6 animate-fade-in">
+          {/* ── Mark All Overdues as Done Banner ── */}
+          {overdueItemsList.length > 0 && (
+            <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center justify-between gap-4 shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
+                  <span className="material-symbols-outlined text-error text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>crisis_alert</span>
+                </div>
+                <div>
+                  <p className="font-bold text-red-900 text-sm">{overdueItemsList.length} overdue item{overdueItemsList.length !== 1 ? 's' : ''} outstanding</p>
+                  <p className="text-[11px] text-red-600 font-medium">Mark all as completed to clear the overdue backlog</p>
+                </div>
+              </div>
+              <button
+                id="mark-all-overdues-done-btn"
+                onClick={async () => {
+                  if (!window.confirm(`Mark all ${overdueItemsList.length} overdue item${overdueItemsList.length !== 1 ? 's' : ''} as Completed? This cannot be easily undone.`)) return;
+                  setIsClosingOverdues(true);
+                  const now = new Date().toISOString();
+                  for (const item of overdueItemsList) {
+                    await updateWorkItem(item.id, { status: 'Completed', completed_at: now, updated_at: now });
+                  }
+                  setClosedOverduesCount(overdueItemsList.length);
+                  setIsClosingOverdues(false);
+                }}
+                disabled={isClosingOverdues}
+                className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-60 whitespace-nowrap flex-shrink-0"
+              >
+                {isClosingOverdues ? (
+                  <><span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span> Closing...</>
+                ) : (
+                  <><span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span> Mark All as Done</>
+                )}
+              </button>
+            </div>
+          )}
+          {closedOverduesCount !== null && (
+            <div className="bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center gap-3 shadow-sm">
+              <span className="material-symbols-outlined text-green-600 text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+              <div>
+                <p className="font-bold text-green-900 text-sm">{closedOverduesCount} item{closedOverduesCount !== 1 ? 's' : ''} marked as Completed</p>
+                <p className="text-[11px] text-green-700 font-medium">Overdue backlog cleared successfully</p>
+              </div>
+              <button onClick={() => setClosedOverduesCount(null)} className="ml-auto text-green-700 hover:text-green-900">
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Oldest Overdue Works */}
           <div className="bg-white border border-outline-variant/30 rounded-2xl p-5 shadow-sm">
             <h3 className="font-bold text-sm text-on-surface uppercase tracking-wider border-b pb-2 mb-4 flex items-center gap-1">
@@ -2628,26 +2579,34 @@ Overall Efficiency: ${summary.metrics?.efficiency ?? 0}%
               {recurringMisses.length === 0 && <p className="text-xs text-outline italic text-center py-8 sm:col-span-2">No recurring misses recorded.</p>}
             </div>
           </div>
+          </div>
         </div>
       )}
 
       {/* ── ARCHIVES TAB ── */}
       {activeTab === 'Archives' && (
         <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/30 overflow-hidden animate-fade-in">
-          <div className="p-5 border-b border-surface-container-high bg-surface-container-lowest flex justify-between items-center">
-            <h2 className="font-bold text-base font-headline text-on-surface">Archive Catalog snapshots</h2>
-            <span className="text-xs text-outline font-semibold">Stores cycle summaries and local ZIP records</span>
+          <div className="p-5 border-b border-surface-container-high bg-surface-container-lowest flex justify-between items-center flex-wrap gap-2">
+            <div>
+              <h2 className="font-bold text-base font-headline text-on-surface">Archive Catalog & Preservation History</h2>
+              <p className="text-xs text-outline mt-0.5">Historical cycles safely preserved in Supabase Storage. Purged operational records remain preserved here.</p>
+            </div>
+            <span className="text-xs bg-primary/10 text-primary font-bold px-3 py-1 rounded-full border border-primary/20">
+              {archivesList.length} Cataloged Cycles
+            </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-container-lowest/50 border-b border-surface-container-high text-[10px] uppercase font-bold tracking-widest text-outline">
                 <tr>
-                  <th className="px-5 py-3.5">Archive No</th>
+                  <th className="px-5 py-3.5">Archive #</th>
+                  <th className="px-3 py-3.5 text-center">Status</th>
                   <th className="px-3 py-3.5 text-center">Generated On</th>
                   <th className="px-3 py-3.5 text-center">Report From</th>
                   <th className="px-3 py-3.5 text-center">Report To</th>
-                  <th className="px-3 py-3.5 text-center">Total Archived Items</th>
+                  <th className="px-3 py-3.5 text-center">Verified Purged</th>
+                  <th className="px-4 py-3.5 text-center">Entities Purged</th>
                   <th className="px-3 py-3.5 text-center">Generated By</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
@@ -2655,30 +2614,64 @@ Overall Efficiency: ${summary.metrics?.efficiency ?? 0}%
               <tbody className="divide-y divide-surface-container-low font-semibold text-on-surface-variant text-xs">
                 {archivesList.map(a => {
                   const genName = safeProfiles.find(p => p.id === a.generated_by)?.name || 'Admin';
+                  const status = a.status || a.metadata?.status || 'Completed';
+                  const deletedCounts = a.deleted_counts || a.metadata?.deleted_counts || {};
+                  const reportFrom = a.report_from || a.metadata?.report_from;
+                  const reportTo = a.report_to || a.metadata?.report_to;
+                  const isSuccess = status === 'Completed';
+
                   return (
                     <tr key={a.id} className="hover:bg-surface-container-low/40">
                       <td className="px-5 py-4 font-bold text-on-surface text-sm">Archive #{a.archive_number}</td>
-                      <td className="px-3 py-4 text-center">{new Date(a.archive_date).toLocaleDateString()}</td>
-                      <td className="px-3 py-4 text-center">{formatFriendlyDate(a.metadata?.report_from)}</td>
-                      <td className="px-3 py-4 text-center">{formatFriendlyDate(a.metadata?.report_to)}</td>
-                      <td className="px-3 py-4 text-center font-bold text-primary">{a.total_items} items</td>
+                      <td className="px-3 py-4 text-center">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                          isSuccess ? 'bg-green-100 text-green-700' :
+                          status === 'Processing' ? 'bg-blue-100 text-blue-700 animate-pulse' :
+                          'bg-red-100 text-red-700'
+                        }`}>
+                          {status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-4 text-center">{new Date(a.archive_date).toLocaleString()}</td>
+                      <td className="px-3 py-4 text-center">{formatFriendlyDate(reportFrom)}</td>
+                      <td className="px-3 py-4 text-center">{formatFriendlyDate(reportTo)}</td>
+                      <td className="px-3 py-4 text-center font-bold text-primary">
+                        {a.total_items} records
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        <div className="flex items-center justify-center gap-1.5 flex-wrap text-[10px]">
+                          {deletedCounts.tasks !== undefined && (
+                            <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono">Tasks: {deletedCounts.tasks}</span>
+                          )}
+                          {deletedCounts.leave_requests !== undefined && (
+                            <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-mono">Leaves: {deletedCounts.leave_requests}</span>
+                          )}
+                          {deletedCounts.containers !== undefined && deletedCounts.containers > 0 && (
+                            <span className="bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-mono">Containers: {deletedCounts.containers}</span>
+                          )}
+                          {deletedCounts.notifications !== undefined && deletedCounts.notifications > 0 && (
+                            <span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-mono">Notifs: {deletedCounts.notifications}</span>
+                          )}
+                          {Object.keys(deletedCounts).length === 0 && (
+                            <span className="text-outline text-[11px]">—</span>
+                          )}
+                        </div>
+                      </td>
                       <td className="px-3 py-4 text-center">{genName}</td>
                       <td className="px-5 py-4 text-right">
-                        <div className="flex items-center gap-2 justify-end">
-                          <button
-                            onClick={() => downloadPastArchiveZIP(a)}
-                            className="bg-primary/5 hover:bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded-lg font-bold flex items-center gap-1 text-[11px]"
-                          >
-                            <span className="material-symbols-outlined text-[13px]">download</span>
-                            Download ZIP
-                          </button>
-                        </div>
+                        <button
+                          onClick={() => downloadArchiveZIPFile(a)}
+                          className="bg-primary/5 hover:bg-primary/10 text-primary border border-primary/20 px-3 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 text-[11px] transition-colors"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">download</span>
+                          Download ZIP
+                        </button>
                       </td>
                     </tr>
                   );
                 })}
                 {archivesList.length === 0 && (
-                  <tr><td colSpan="7" className="px-5 py-10 text-center text-outline italic">No cataloged archives found.</td></tr>
+                  <tr><td colSpan="9" className="px-5 py-10 text-center text-outline italic">No cataloged archives found.</td></tr>
                 )}
               </tbody>
             </table>

@@ -1,0 +1,674 @@
+[
+  {
+    "id": "f8b7482b-fa86-4ad4-964d-bab6a65feff5",
+    "archive_number": 1,
+    "archive_date": "2026-08-03T05:54:42.717573+00:00",
+    "total_items": 2185,
+    "generated_by": "0e29f529-1bfc-40d4-8285-c3750fee61b8",
+    "archive_summary": {
+      "metrics": {
+        "overdue": 78,
+        "activeWork": 36,
+        "efficiency": 57,
+        "totalDueWork": 1307,
+        "completedLate": 956,
+        "completedOnTime": 273
+      },
+      "projects": [
+        {
+          "title": "Head meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:34.036327+00:00",
+          "milestonesCount": 6,
+          "activeMilestones": 6,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Working committee meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:41.185805+00:00",
+          "milestonesCount": 1,
+          "activeMilestones": 1,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Canteen meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:49.41331+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Academic review meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:58.826051+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Financial review meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:57:21.354876+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Thangal sitting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:00.311781+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Dawa complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:34.4715+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Residential complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:44.659797+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Orphanage complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:56.43735+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Office complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:05.787162+00:00",
+          "milestonesCount": 1,
+          "activeMilestones": 1,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Darul irshad complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:29.88974+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Arts complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:52.029584+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "ബാലനടുക്കം പള്ളി കമ്മിറ്റി മീറ്റിംഗ്",
+          "status": "Active",
+          "created_at": "2026-06-07T10:07:54.367789+00:00",
+          "milestonesCount": 4,
+          "activeMilestones": 4,
+          "overdueMilestones": 0
+        }
+      ],
+      "staffPerformance": [
+        {
+          "late": 0,
+          "name": "Firoz Hudawi",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 48,
+          "name": "Naseef",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 33,
+          "overdue": 0,
+          "totalDue": 81,
+          "efficiency": 70
+        },
+        {
+          "late": 25,
+          "name": "Shamsuddin",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 11,
+          "overdue": 0,
+          "totalDue": 36,
+          "efficiency": 65
+        },
+        {
+          "late": 299,
+          "name": "Syd Muhammed Koya",
+          "role": "Assignee",
+          "active": 10,
+          "onTime": 100,
+          "overdue": 30,
+          "totalDue": 399,
+          "efficiency": 63
+        },
+        {
+          "late": 94,
+          "name": "Dilshad Hassan",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 32,
+          "overdue": 2,
+          "totalDue": 126,
+          "efficiency": 63
+        },
+        {
+          "late": 223,
+          "name": "Anas Hudawi",
+          "role": "Assignee",
+          "active": 4,
+          "onTime": 46,
+          "overdue": 12,
+          "totalDue": 269,
+          "efficiency": 59
+        },
+        {
+          "late": 250,
+          "name": "Sajid Ibrahim",
+          "role": "Assignee",
+          "active": 6,
+          "onTime": 45,
+          "overdue": 5,
+          "totalDue": 295,
+          "efficiency": 58
+        },
+        {
+          "late": 62,
+          "name": "Hakeem Hdw",
+          "role": "Assignee",
+          "active": 1,
+          "onTime": 6,
+          "overdue": 2,
+          "totalDue": 68,
+          "efficiency": 54
+        },
+        {
+          "late": 6,
+          "name": "Saifuddeen Thangal",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 6,
+          "efficiency": 50
+        }
+      ]
+    },
+    "drive_link": null,
+    "metadata": {
+      "report_to": "2026-08-02",
+      "clean_date": "2026-08-03",
+      "report_from": "2026-06-01",
+      "cleared_tasks_count": 1229,
+      "cleared_checklists_count": 0
+    },
+    "created_at": "2026-08-03T05:54:42.717573+00:00"
+  },
+  {
+    "id": "70d5002b-2dab-4d6f-ac36-b3a371cf0e92",
+    "archive_number": 2,
+    "archive_date": "2026-08-03T06:20:48.891155+00:00",
+    "total_items": 1229,
+    "generated_by": "0e29f529-1bfc-40d4-8285-c3750fee61b8",
+    "archive_summary": {
+      "metrics": {
+        "overdue": 0,
+        "activeWork": 36,
+        "efficiency": 100,
+        "totalDueWork": 0,
+        "completedLate": 0,
+        "completedOnTime": 0
+      },
+      "projects": [
+        {
+          "title": "Head meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:34.036327+00:00",
+          "milestonesCount": 6,
+          "activeMilestones": 6,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Working committee meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:41.185805+00:00",
+          "milestonesCount": 1,
+          "activeMilestones": 1,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Canteen meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:49.41331+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Academic review meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:58.826051+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Financial review meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:57:21.354876+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Thangal sitting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:00.311781+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Dawa complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:34.4715+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Residential complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:44.659797+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Orphanage complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:56.43735+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Office complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:05.787162+00:00",
+          "milestonesCount": 1,
+          "activeMilestones": 1,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Darul irshad complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:29.88974+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Arts complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:52.029584+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "ബാലനടുക്കം പള്ളി കമ്മിറ്റി മീറ്റിംഗ്",
+          "status": "Active",
+          "created_at": "2026-06-07T10:07:54.367789+00:00",
+          "milestonesCount": 4,
+          "activeMilestones": 4,
+          "overdueMilestones": 0
+        }
+      ],
+      "staffPerformance": [
+        {
+          "late": 0,
+          "name": "Syd Muhammed Koya",
+          "role": "Assignee",
+          "active": 10,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Sajid Ibrahim",
+          "role": "Assignee",
+          "active": 6,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Hakeem Hdw",
+          "role": "Assignee",
+          "active": 1,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Saifuddeen Thangal",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Anas Hudawi",
+          "role": "Assignee",
+          "active": 4,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Dilshad Hassan",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Shamsuddin",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Firoz Hudawi",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Naseef",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        }
+      ]
+    },
+    "drive_link": null,
+    "metadata": {
+      "report_to": "2026-08-02",
+      "clean_date": "2026-08-03",
+      "report_from": "2026-08-03",
+      "cleared_tasks_count": 1229,
+      "cleared_checklists_count": 0
+    },
+    "created_at": "2026-08-03T06:20:48.891155+00:00"
+  },
+  {
+    "id": "bc5ee4e2-2f68-4594-a6b9-461d2a14d408",
+    "archive_number": 3,
+    "archive_date": "2026-09-08T08:33:38.794859+00:00",
+    "total_items": 1638,
+    "generated_by": "0e29f529-1bfc-40d4-8285-c3750fee61b8",
+    "archive_summary": {
+      "metrics": {
+        "overdue": 552,
+        "activeWork": 33,
+        "efficiency": 18,
+        "totalDueWork": 781,
+        "completedLate": 180,
+        "completedOnTime": 49
+      },
+      "projects": [
+        {
+          "title": "Head meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:34.036327+00:00",
+          "milestonesCount": 6,
+          "activeMilestones": 6,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Working committee meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:41.185805+00:00",
+          "milestonesCount": 1,
+          "activeMilestones": 1,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Canteen meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:49.41331+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Academic review meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:56:58.826051+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Financial review meeting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:57:21.354876+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Thangal sitting",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:00.311781+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Dawa complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:34.4715+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Residential complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:44.659797+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Orphanage complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:58:56.43735+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Office complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:05.787162+00:00",
+          "milestonesCount": 1,
+          "activeMilestones": 1,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Darul irshad complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:29.88974+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "Arts complaints",
+          "status": "Active",
+          "created_at": "2026-06-07T09:59:52.029584+00:00",
+          "milestonesCount": 0,
+          "activeMilestones": 0,
+          "overdueMilestones": 0
+        },
+        {
+          "title": "ബാലനടുക്കം പള്ളി കമ്മിറ്റി മീറ്റിംഗ്",
+          "status": "Active",
+          "created_at": "2026-06-07T10:07:54.367789+00:00",
+          "milestonesCount": 4,
+          "activeMilestones": 4,
+          "overdueMilestones": 0
+        }
+      ],
+      "staffPerformance": [
+        {
+          "late": 0,
+          "name": "Saifuddeen Thangal",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Shamsuddin",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Firoz Hudawi",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 0,
+          "name": "Naseef",
+          "role": "Assignee",
+          "active": 0,
+          "onTime": 0,
+          "overdue": 0,
+          "totalDue": 0,
+          "efficiency": 100
+        },
+        {
+          "late": 15,
+          "name": "Hakeem Hdw",
+          "role": "Assignee",
+          "active": 1,
+          "onTime": 6,
+          "overdue": 15,
+          "totalDue": 36,
+          "efficiency": 38
+        },
+        {
+          "late": 142,
+          "name": "Syd Muhammed Koya",
+          "role": "Assignee",
+          "active": 10,
+          "onTime": 35,
+          "overdue": 190,
+          "totalDue": 367,
+          "efficiency": 29
+        },
+        {
+          "late": 23,
+          "name": "Sajid Ibrahim",
+          "role": "Assignee",
+          "active": 5,
+          "onTime": 8,
+          "overdue": 167,
+          "totalDue": 198,
+          "efficiency": 10
+        },
+        {
+          "late": 0,
+          "name": "Anas Hudawi",
+          "role": "Assignee",
+          "active": 4,
+          "onTime": 0,
+          "overdue": 140,
+          "totalDue": 140,
+          "efficiency": 0
+        },
+        {
+          "late": 0,
+          "name": "Dilshad Hassan",
+          "role": "Assignee",
+          "active": 1,
+          "onTime": 0,
+          "overdue": 37,
+          "totalDue": 37,
+          "efficiency": 0
+        }
+      ]
+    },
+    "drive_link": null,
+    "metadata": {
+      "report_to": "2026-09-07",
+      "clean_date": "2026-09-08",
+      "report_from": "2026-08-03",
+      "cleared_tasks_count": 1458,
+      "cleared_checklists_count": 0
+    },
+    "created_at": "2026-09-08T08:33:38.794859+00:00"
+  }
+]

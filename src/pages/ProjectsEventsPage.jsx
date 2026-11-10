@@ -955,13 +955,13 @@ export default function ProjectsEventsPage() {
                     {showStatus && <td className="px-3 py-2.5 text-xs text-on-surface-variant">{m.expected_date ? fmtDate(m.expected_date) : '—'}</td>}
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1.5 justify-end flex-wrap">
-                        {showStatus && m.status === 'Assigned' && m.assignee_id === currentUser?.id && !isClosed && (
+                        {showStatus && (m.status === 'Assigned' || m.status === 'Not Started') && (isAdmin || m.assignee_id === currentUser?.id) && !isClosed && (
                           <button onClick={(e) => { e.stopPropagation(); updateAnyItem(m.id, { status: 'Ongoing' }); }}
                             className="flex items-center gap-0.5 text-[9px] font-bold text-white bg-primary hover:opacity-90 px-2 py-0.5 rounded-lg whitespace-nowrap transition-all">
                             <span className="material-symbols-outlined text-[11px]">play_arrow</span>Start
                           </button>
                         )}
-                        {showStatus && m.status === 'Ongoing' && m.assignee_id === currentUser?.id && !isClosed && (
+                        {showStatus && m.status !== 'Completed' && (isAdmin || m.assignee_id === currentUser?.id) && !isClosed && (
                           <button onClick={(e) => { e.stopPropagation(); setPendingCompleteItem(m); }}
                             className="flex items-center gap-0.5 text-[9px] font-bold text-white bg-green-600 hover:opacity-90 px-2 py-0.5 rounded-lg whitespace-nowrap transition-all">
                             <span className="material-symbols-outlined text-[11px]">check_circle</span>Complete
@@ -1058,13 +1058,13 @@ export default function ProjectsEventsPage() {
                     {showStatus && <td className="px-3 py-2">{statusBadge(ds)}</td>}
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-1.5 justify-end flex-wrap">
-                        {showStatus && item.status === 'Assigned' && item.assignee_id === currentUser?.id && (
+                        {showStatus && (item.status === 'Assigned' || item.status === 'Not Started') && (isAdmin || item.assignee_id === currentUser?.id) && (
                           <button onClick={(e) => { e.stopPropagation(); updateAnyItem(item.id, { status: 'Ongoing' }); }}
                             className="flex items-center gap-0.5 text-[9px] font-bold text-white bg-primary hover:opacity-90 px-2 py-0.5 rounded-lg whitespace-nowrap transition-all">
                             <span className="material-symbols-outlined text-[11px]">play_arrow</span>Start
                           </button>
                         )}
-                        {showStatus && item.status === 'Ongoing' && item.assignee_id === currentUser?.id && (
+                        {showStatus && item.status !== 'Completed' && (isAdmin || item.assignee_id === currentUser?.id) && (
                           <button onClick={(e) => { e.stopPropagation(); setPendingCompleteItem(item); }}
                             className="flex items-center gap-0.5 text-[9px] font-bold text-white bg-green-600 hover:opacity-90 px-2 py-0.5 rounded-lg whitespace-nowrap transition-all">
                             <span className="material-symbols-outlined text-[11px]">check_circle</span>Complete
@@ -1378,14 +1378,14 @@ export default function ProjectsEventsPage() {
                   <td className="px-3 py-2.5 text-xs text-on-surface-variant">{task.expected_date ? fmtDate(task.expected_date) : '—'}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-1 justify-end flex-wrap">
-                      {task.status === 'Assigned' && task.assignee_id === currentUser?.id && (
+                      {(task.status === 'Assigned' || task.status === 'Not Started') && (isAdmin || task.assignee_id === currentUser?.id) && (
                         <button onClick={() => updateWorkItem(task.id, { status: 'Ongoing' })}
                           className="flex items-center gap-0.5 text-[9px] font-bold text-white bg-primary hover:opacity-90 px-2 py-0.5 rounded-lg whitespace-nowrap transition-all">
                           <span className="material-symbols-outlined text-[11px]">play_arrow</span>Start
                         </button>
                       )}
-                      {task.status === 'Ongoing' && task.assignee_id === currentUser?.id && (
-                        <button onClick={() => updateWorkItem(task.id, { status: 'Completed', completed_at: new Date().toISOString() })}
+                      {task.status !== 'Completed' && (isAdmin || task.assignee_id === currentUser?.id) && (
+                        <button onClick={() => setPendingCompleteItem(task)}
                           className="flex items-center gap-0.5 text-[9px] font-bold text-white bg-green-600 hover:opacity-90 px-2 py-0.5 rounded-lg whitespace-nowrap transition-all">
                           <span className="material-symbols-outlined text-[11px]">check_circle</span>Complete
                         </button>

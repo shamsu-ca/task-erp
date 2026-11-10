@@ -11,7 +11,7 @@ import FollowUpModal from '../common/FollowUpModal';
 // ─── Item detail modal ────────────────────────────
 function ItemDetailModal({ item, containers, workItems, profiles, onClose, onStart, onComplete, isAdmin, onEdit, onDelete }) {
   const { currentUser } = useDataContext();
-  const showControls = item.assignee_id === currentUser?.id;
+  const showControls = isAdmin || item.assignee_id === currentUser?.id;
   const container = item.container_id ? containers.find(c => c.id === item.container_id) : null;
   const parent    = item.parent_id    ? workItems.find(w => w.id === item.parent_id)     : null;
   const assignee  = item.assignee_id  ? profiles.find(p => p.id === item.assignee_id)    : null;
@@ -24,55 +24,50 @@ function ItemDetailModal({ item, containers, workItems, profiles, onClose, onSta
     Checklist: 'bg-green-100 text-green-700', Subtask: 'bg-orange-100 text-orange-700',
     Phase: 'bg-emerald-100 text-emerald-700',
   };
-  const statusColors = {
-    Overdue: 'bg-red-100 text-red-700', Ongoing: 'bg-blue-100 text-blue-700',
-    Completed: 'bg-green-100 text-green-700', 'Not Started': 'bg-amber-100 text-amber-700',
-    Assigned: 'bg-surface-container text-on-surface-variant',
-  };
-
-  const renderRow = (label, value) => value ? (
-    <div className="flex items-start gap-3 py-2.5 border-b border-surface-container last:border-0">
-      <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest w-24 flex-shrink-0 pt-0.5">{label}</span>
-      <span className="text-sm text-on-surface font-medium flex-1">{value}</span>
-    </div>
-  ) : null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
-        <div className="flex items-start justify-between px-6 py-4 border-b border-surface-container">
-          <div className="flex-1 pr-3">
-            <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded ${typeColors[item.type] || 'bg-surface-container text-on-surface-variant'}`}>{item.type || 'Task'}</span>
-              <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded ${statusColors[status] || ''}`}>{status}</span>
-            </div>
-            {sourceItem && (
-              <p className="text-[10px] text-indigo-700 font-semibold mb-1">Follow-up of: {sourceItem.title}</p>
-            )}
-            <h2 className="font-bold text-base text-on-surface leading-snug">{item.title}</h2>
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in" onClick={onClose}>
+      <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-outline-variant/30 flex flex-col max-h-[90vh]" onClick={e => e.stopPropagation()}>
+        <div className="p-6 overflow-y-auto space-y-4 flex-1">
+          <div className="flex justify-between items-start gap-4">
+            <h3 className="font-bold text-lg text-on-surface leading-tight">{item.title}</h3>
+            <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-md flex-shrink-0 ${typeColors[item.type] || 'bg-surface-container text-on-surface-variant'}`}>{item.type}</span>
           </div>
-          <button onClick={onClose} className="flex-shrink-0 p-1 rounded-lg hover:bg-surface-container transition-colors">
-            <span className="material-symbols-outlined text-on-surface-variant">close</span>
-          </button>
-        </div>
-        <div className="px-6 py-2 overflow-y-auto max-h-[60vh]">
-          {renderRow("Due Date", item.expected_date ? fmtDate(item.expected_date) : 'No date set')}
-          {assignee  && renderRow("Assignee", assignee.name)}
-          {container && renderRow(container.type, container.title)}
-          {parent    && renderRow("Parent", parent.title)}
-          {item.priority && renderRow("Priority", item.priority)}
-          {item.description && renderRow("Description", item.description)}
-          {item.status === 'Completed' && item.completion_note && (
-            <div className="py-2.5 border-b border-surface-container">
-              <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest block mb-1">Completion Note</span>
-              <p className="text-sm text-on-surface font-medium bg-green-50 border border-green-100 rounded-xl px-3 py-2">{item.completion_note}</p>
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div><span className="text-on-surface-variant/70 font-medium">Status:</span> <span className="font-semibold text-on-surface ml-1">{status}</span></div>
+            {item.expected_date && <div><span className="text-on-surface-variant/70 font-medium">Expected:</span> <span className="font-semibold text-on-surface ml-1">{fmtDate(item.expected_date)}</span></div>}
+            {assignee && <div><span className="text-on-surface-variant/70 font-medium">Assignee:</span> <span className="font-semibold text-on-surface ml-1">{assignee.name}</span></div>}
+            {container && <div><span className="text-on-surface-variant/70 font-medium">Container:</span> <span className="font-semibold text-on-surface ml-1">{container.title}</span></div>}
+            {parent && <div><span className="text-on-surface-variant/70 font-medium">Parent:</span> <span className="font-semibold text-on-surface ml-1">{parent.title}</span></div>}
+          </div>
+
+          {sourceItem && (
+            <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs">
+              <span className="font-bold text-indigo-900 block mb-1">Follow-up of:</span>
+              <p className="text-indigo-800 font-medium">{sourceItem.title}</p>
             </div>
           )}
-          {item.completion_tag && renderRow("Tag", item.completion_tag)}
+
+          {item.description && (
+            <div>
+              <span className="text-xs font-bold uppercase text-on-surface-variant block mb-1">Description</span>
+              <p className="text-sm text-on-surface-variant bg-surface-container-lowest p-3 rounded-xl border border-outline-variant/30 leading-relaxed">{item.description}</p>
+            </div>
+          )}
+
+          {item.status === 'Completed' && (item.completion_note || item.completion_tag) && (
+            <div className="bg-green-50 border border-green-200 rounded-xl p-3.5 space-y-1.5">
+              <span className="text-[10px] font-black uppercase text-green-700 block">Completion Report</span>
+              {item.completion_tag && <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-green-200 text-green-800 inline-block">{item.completion_tag}</span>}
+              {item.completion_note && <p className="text-sm text-green-950 font-medium">{item.completion_note}</p>}
+            </div>
+          )}
+
           {followUps.length > 0 && (
-            <div className="py-2.5">
-              <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Follow-up Tasks</span>
-              <div className="flex flex-col gap-1.5">
+            <div>
+              <span className="text-xs font-bold uppercase text-on-surface-variant block mb-2">Follow-ups ({followUps.length})</span>
+              <div className="space-y-2">
                 {followUps.map(f => {
                   const fds = getDisplayStatus(f);
                   const fCls = fds === 'Completed' ? 'bg-green-100 text-green-700' : fds === 'Overdue' ? 'bg-red-100 text-red-700' : fds === 'Ongoing' ? 'bg-blue-100 text-blue-700' : 'bg-surface-container text-on-surface-variant';
@@ -88,13 +83,13 @@ function ItemDetailModal({ item, containers, workItems, profiles, onClose, onSta
           )}
         </div>
         <div className="px-6 py-3 border-t border-surface-container flex flex-wrap gap-2">
-          {showControls && item.status === 'Assigned' && onStart && (
+          {showControls && (item.status === 'Assigned' || item.status === 'Not Started') && onStart && (
             <button
               className="flex-1 min-w-[80px] py-2 bg-primary text-white text-sm font-bold rounded-xl hover:opacity-90 active:scale-95 transition-all"
               onClick={() => { onStart(item.id); onClose(); }}
             >START</button>
           )}
-          {showControls && item.status === 'Ongoing' && onComplete && (
+          {showControls && item.status !== 'Completed' && onComplete && (
             <button
               className="flex-1 min-w-[80px] py-2 bg-green-600 text-white text-sm font-bold rounded-xl hover:opacity-90 active:scale-95 transition-all"
               onClick={() => { onComplete(item); onClose(); }}
@@ -124,9 +119,19 @@ function ItemDetailModal({ item, containers, workItems, profiles, onClose, onSta
 }
 
 // ─── Expandable work item card ───────────────────────────────────
+function getStatusBadgeClass(status) {
+  switch(status) {
+    case 'Completed': return 'bg-green-100 text-green-700';
+    case 'Overdue': return 'bg-red-100 text-red-700';
+    case 'Ongoing': return 'bg-blue-100 text-blue-700';
+    case 'Not Started': return 'bg-amber-100 text-amber-700';
+    default: return 'bg-surface-container text-on-surface-variant';
+  }
+}
+
 function WorkItemCard({ item, containers, workItems, onStart, onComplete, onViewDetail, readOnly, isAdmin, isTodayFocus, profiles, onFollowUp }) {
   const { currentUser } = useDataContext();
-  const showControls = item.assignee_id === currentUser?.id;
+  const showControls = isAdmin || item.assignee_id === currentUser?.id;
   const [expanded, setExpanded] = useState(false);
 
   const container = item.container_id ? (containers || []).find(c => c.id === item.container_id) : null;
@@ -150,16 +155,9 @@ function WorkItemCard({ item, containers, workItems, onStart, onComplete, onView
       >
         <div className="flex justify-between items-start gap-2 mb-2">
           <h4 className="font-bold text-sm text-on-surface line-clamp-2 leading-tight flex-1 select-none">{item.title}</h4>
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {container && (
-              <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded border truncate max-w-[120px] ${
-                container.type === 'Project' ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-              }`} title={container.title}>{container.title}</span>
-            )}
-            <span className={`material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`}>
-              chevron_right
-            </span>
-          </div>
+          <span className={`material-symbols-outlined text-[16px] text-on-surface-variant transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`}>
+            chevron_right
+          </span>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {isAdmin && isTodayFocus ? (
@@ -170,53 +168,59 @@ function WorkItemCard({ item, containers, workItems, onStart, onComplete, onView
                   {assignee.name}
                 </span>
               )}
-              {container && (
-                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded border truncate max-w-[120px] ${
-                  container.type === 'Project' ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                }`} title={container.title}>{container.title}</span>
-              )}
+              <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${getStatusBadgeClass(getDisplayStatus(item))}`}>
+                {getDisplayStatus(item)}
+              </span>
             </>
           ) : (
-            <span className="text-xs text-on-surface-variant flex items-center gap-1">
-              <span className="material-symbols-outlined text-[12px]">event</span>
-              {item.expected_date ? fmtDate(item.expected_date) : 'No deadline'}
-            </span>
-          )}
-          {item.priority && (
-            <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${
-              item.priority === 'Critical' ? 'bg-red-100 text-red-700' :
-              item.priority === 'High'     ? 'bg-orange-100 text-orange-700' :
-              'bg-surface-container text-on-surface-variant'
-            }`}>{item.priority}</span>
+            <>
+              <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${getStatusBadgeClass(getDisplayStatus(item))}`}>
+                {getDisplayStatus(item)}
+              </span>
+              <span className="text-xs text-on-surface-variant font-medium">
+                {item.type} {item.expected_date ? `· ${fmtDate(item.expected_date)}` : ''}
+              </span>
+            </>
           )}
         </div>
       </div>
 
       {expanded && (
-        <div className="border-t border-surface-container-high bg-surface-container-low/30 px-4 py-3 flex flex-col gap-2">
-          {(contextContainer || parent) && (
-            <div className="flex items-center gap-1.5">
-              {contextContainer && (
-                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded border truncate max-w-[120px] ${
-                  contextContainer.type === 'Project' ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                }`} title={contextContainer.title}>{contextContainer.title}</span>
-              )}
-              <span className="text-xs font-medium text-on-surface-variant line-clamp-1">
-                {parent ? parent.title : contextContainer?.title}
-              </span>
+        <div className="px-4 pb-4 space-y-3 pt-2 border-t border-outline-variant/20 bg-surface-container-lowest/50">
+          {contextContainer && (
+            <div className="flex items-center gap-1 text-xs text-on-surface-variant font-medium">
+              <span className="material-symbols-outlined text-[14px]">folder</span>
+              <span>{contextContainer.title}</span>
+              <span className="text-[10px] text-outline uppercase">({contextContainer.type})</span>
             </div>
           )}
-          {item.description && (
-            <p className="text-xs text-on-surface-variant leading-relaxed">{item.description}</p>
+          {parent && (
+            <div className="flex items-center gap-1 text-xs text-on-surface-variant">
+              <span className="material-symbols-outlined text-[14px]">subdirectory_arrow_right</span>
+              <span>Parent: <strong className="font-semibold">{parent.title}</strong></span>
+            </div>
           )}
 
-          {/* Linked Follow-up tasks/milestones list */}
+          {item.description && (
+            <p className="text-xs text-on-surface-variant/90 leading-relaxed bg-white p-2.5 rounded border border-outline-variant/30">
+              {item.description}
+            </p>
+          )}
+
+          {item.status === 'Completed' && (item.completion_note || item.completion_tag) && (
+            <div className="bg-green-50 border border-green-200 rounded p-2.5 text-xs space-y-1">
+              <span className="text-[10px] font-bold text-green-700 uppercase block">Completion Report</span>
+              {item.completion_tag && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-green-200 text-green-800 inline-block">{item.completion_tag}</span>}
+              {item.completion_note && <p className="text-xs text-green-950 font-medium">{item.completion_note}</p>}
+            </div>
+          )}
+
           {followUps.length > 0 && (
-            <div className="mt-1 pt-1 border-t border-surface-container-high">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-outline block mb-1">Follow-ups</span>
-              <div className="flex flex-col gap-1">
+            <div className="space-y-1 pt-1">
+              <span className="text-[10px] font-bold text-outline uppercase tracking-wider block">Follow-ups ({followUps.length})</span>
+              <div className="space-y-1">
                 {followUps.map(f => (
-                  <div key={f.id} className="text-xs font-medium text-on-surface flex items-center gap-2">
+                  <div key={f.id} className="flex items-center gap-2 text-xs bg-white p-2 rounded border border-outline-variant/20">
                     <span className="material-symbols-outlined text-[12px] text-primary">subdirectory_arrow_right</span>
                     <span className="flex-1 truncate">{f.title}</span>
                     <span className="text-[10px] text-outline">({f.type})</span>
@@ -228,7 +232,7 @@ function WorkItemCard({ item, containers, workItems, onStart, onComplete, onView
 
           {showControls && (
             <div className="flex gap-2 pt-1">
-              {item.status === 'Assigned' && onStart && (
+              {(item.status === 'Assigned' || item.status === 'Not Started') && onStart && (
                 <button
                   className="flex-1 py-1.5 bg-primary text-white text-xs font-bold rounded shadow-sm hover:opacity-90 active:scale-95 transition-all"
                   onClick={(e) => { e.stopPropagation(); onStart(item.id); }}
@@ -236,7 +240,7 @@ function WorkItemCard({ item, containers, workItems, onStart, onComplete, onView
                   START
                 </button>
               )}
-              {item.status === 'Ongoing' && onComplete && (
+              {item.status !== 'Completed' && onComplete && (
                 <button
                   className="flex-1 py-1.5 bg-green-600 text-white text-xs font-bold rounded shadow-sm hover:opacity-90 active:scale-95 transition-all"
                   onClick={(e) => { e.stopPropagation(); onComplete(item); }}
@@ -263,7 +267,7 @@ function WorkItemCard({ item, containers, workItems, onStart, onComplete, onView
       {!expanded && (
         <div className="px-4 pb-3">
           <div className="flex gap-2">
-            {showControls && item.status === 'Assigned' && onStart && (
+            {showControls && (item.status === 'Assigned' || item.status === 'Not Started') && onStart && (
               <button
                 className="flex-1 py-1.5 bg-primary text-white text-xs font-bold rounded shadow-sm hover:opacity-90 active:scale-95 transition-all"
                 onClick={(e) => { e.stopPropagation(); onStart(item.id); }}
@@ -271,7 +275,7 @@ function WorkItemCard({ item, containers, workItems, onStart, onComplete, onView
                 START
               </button>
             )}
-            {showControls && item.status === 'Ongoing' && onComplete && (
+            {showControls && item.status !== 'Completed' && onComplete && (
               <button
                 className="flex-1 py-1.5 bg-green-600 text-white text-xs font-bold rounded shadow-sm hover:opacity-90 active:scale-95 transition-all"
                 onClick={(e) => { e.stopPropagation(); onComplete(item); }}
